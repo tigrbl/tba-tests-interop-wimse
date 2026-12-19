@@ -10,6 +10,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: >-
+    ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/build.yml@') &&
+      format('pr-build.yml-{0}', github.event.pull_request.number) ||
+      format('run-build.yml-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/build.yml@') }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
